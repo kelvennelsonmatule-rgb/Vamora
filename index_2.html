@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vamora – teste</title>
+<meta name="description" content="Testa a Vamora, uma carteira digital em meticais com cartão virtual em dólares. Demonstração com dinheiro fictício.">
+<meta property="og:title" content="Vamora – teste">
+<meta property="og:description" content="Faz 6 missões em 5 minutos e diz-nos o que achaste. Dinheiro fictício, nada é cobrado.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#0B0D0B">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Sora:wght@600;700&display=swap">
+<style>
+:root{
+  --bg:#F2F4F2;--surface:#FFFFFF;--text:#0B0D0B;--muted:#5E675E;--line:#E3E7E3;--chip:#EEF1EE;
+  --card:#0B0D0B;--card-ink:#F4F6F4;--accent:#39FF5E;--accent-ink:#04170A;--sel:#0B0D0B;
+  --pos:#0A7A33;--err:#B3261E;--sheet:#FFFFFF;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){color-scheme:dark;
+    --bg:#000;--surface:#0C0E0C;--text:#F2F5F2;--muted:#8C958C;--line:#1D221D;--chip:#171C17;
+    --card:#111611;--sel:#39FF5E;--pos:#39FF5E;--err:#FF7A7A;--sheet:#121712}
+}
+:root[data-theme="dark"]{color-scheme:dark;
+  --bg:#000;--surface:#0C0E0C;--text:#F2F5F2;--muted:#8C958C;--line:#1D221D;--chip:#171C17;
+  --card:#111611;--sel:#39FF5E;--pos:#39FF5E;--err:#FF7A7A;--sheet:#121712}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 "Inter",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+input,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--sel);outline-offset:2px}
+.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.app{max-width:440px;margin:0 auto;min-height:100vh;background:var(--surface);position:relative;padding-bottom:96px}
+@media(min-width:480px){.app{margin:20px auto;min-height:calc(100vh - 40px);border-radius:32px;border:1px solid var(--line);overflow:hidden}}
+.top{display:flex;align-items:center;justify-content:space-between;padding:18px 20px 4px}
+.logo{display:flex;align-items:center;gap:9px;font:700 21px "Sora",sans-serif;letter-spacing:-.03em}
+.logo svg{border-radius:9px}
+.iconbtn{position:relative;width:42px;height:42px;border-radius:50%;background:var(--chip);display:grid;place-items:center}
+.iconbtn i{position:absolute;top:-3px;right:-3px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:var(--accent);color:var(--accent-ink);font:700 11px/18px "Inter",sans-serif;font-style:normal;text-align:center}
+.iconbtn i[hidden]{display:none}
+.proto{margin:2px 20px 0;font-size:12px;color:var(--muted)}
+main{padding:14px 20px 0}
+.view{display:none}.view.on{display:block}
+h1{font:700 26px/1.2 "Sora",sans-serif;letter-spacing:-.03em;margin:6px 0 4px}
+.sub{color:var(--muted);margin:0 0 18px;font-size:14px}
+h2{font:600 16px "Sora",sans-serif;margin:28px 0 4px;display:flex;justify-content:space-between;align-items:baseline}
+h2 button{font:500 13px "Inter",sans-serif;color:var(--muted)}
+
+.card{position:relative;overflow:hidden;border-radius:28px;padding:22px;background:var(--card);color:var(--card-ink);box-shadow:inset 0 0 0 1px rgba(57,255,94,.3)}
+.card::after{content:"";position:absolute;right:-28px;top:-22px;width:200px;height:200px;background:#39FF5E;opacity:.14;clip-path:polygon(0 0,28% 0,50% 62%,72% 0,100% 0,62% 100%,38% 100%)}
+.card>*{position:relative;z-index:1}
+.lbl{display:flex;align-items:center;justify-content:space-between;font-size:13px;color:#A9B3A9}
+.eye{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.1);color:#fff;display:grid;place-items:center}
+.amt{font:700 38px/1.1 "Sora",sans-serif;letter-spacing:-.04em;margin:10px 0 4px;font-variant-numeric:tabular-nums}
+.meta{font-size:13px;color:#8FA08F}
+.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:18px}
+.q{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:13px;font-weight:500}
+.q span{width:56px;height:56px;border-radius:50%;background:var(--chip);display:grid;place-items:center}
+
+.rows{list-style:none;margin:0;padding:0}
+.row{display:flex;align-items:center;gap:14px;padding:13px 0;border-bottom:1px solid var(--line);width:100%;text-align:left}
+.rows li:last-child{border-bottom:0}
+.ric{width:44px;height:44px;border-radius:14px;background:var(--chip);display:grid;place-items:center;flex:none}
+.rt{flex:1;min-width:0}
+.rt b{display:block;font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rt small{color:var(--muted);font-size:13px}
+.v{font:600 15px "Sora",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.v.in{color:var(--pos)}
+.pick{border:1px solid var(--line);border-radius:18px;padding:12px 14px;margin-bottom:8px}
+.pick.sel{border-color:var(--sel);box-shadow:0 0 0 1px var(--sel)}
+
+label{display:block;font-size:13px;font-weight:500;color:var(--muted);margin:18px 0 6px}
+.field{width:100%;border:1px solid var(--line);background:var(--surface);border-radius:14px;padding:14px;font-size:16px}
+.chips{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.chip{background:var(--chip);border-radius:999px;padding:8px 14px;font-size:13px;font-weight:600}
+.btn{width:100%;margin-top:22px;padding:16px;border-radius:16px;font-weight:600;font-size:16px;background:var(--accent);color:var(--accent-ink)}
+.btn.ghost{background:var(--chip);color:var(--text)}
+.err{color:var(--err);font-size:13px;margin-top:8px;min-height:18px}
+.cap{margin-top:10px;font-size:13px;color:var(--muted);text-align:center}
+.fb{margin-top:28px;border-top:1px solid var(--line);padding-top:4px}
+.stars{display:flex;gap:6px;margin:8px 0}
+.star{font-size:28px;line-height:1;color:var(--line)}
+.star.on{color:var(--sel)}
+textarea.field{min-height:84px;resize:vertical}
+
+nav{position:fixed;left:0;right:0;bottom:0;max-width:440px;margin:0 auto;background:var(--surface);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:8px 4px calc(8px + env(safe-area-inset-bottom,0px));z-index:5}
+@media(min-width:480px){nav{bottom:20px;border-radius:0 0 32px 32px;border:1px solid var(--line)}}
+nav button{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12px;color:var(--muted);font-weight:500}
+nav .tb{width:48px;height:30px;border-radius:15px;display:grid;place-items:center}
+nav button[aria-current="page"]{color:var(--text);font-weight:600}
+nav button[aria-current="page"] .tb{background:var(--accent);color:var(--accent-ink)}
+
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;z-index:10}
+.scrim.open{display:block}
+.sheet{position:fixed;left:0;right:0;bottom:0;max-width:440px;margin:0 auto;background:var(--sheet);border-radius:28px 28px 0 0;padding:14px 22px calc(22px + env(safe-area-inset-bottom,0px));z-index:11;transform:translateY(105%);transition:transform .25s ease}
+.sheet.open{transform:none}
+.grab{width:40px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 18px}
+.sum{color:var(--muted);font-size:14px;margin-bottom:6px}
+.big{font:700 32px "Sora",sans-serif;letter-spacing:-.03em;margin:2px 0 8px}
+.dots{display:flex;gap:14px;justify-content:center;margin:14px 0 18px}
+.dot{width:14px;height:14px;border-radius:50%;border:2px solid var(--muted)}
+.dot.f{background:var(--sel);border-color:var(--sel)}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pad button{background:var(--chip);border-radius:16px;padding:14px;font:600 20px "Sora",sans-serif;display:grid;place-items:center}
+.hint{font-size:12px;color:var(--muted);text-align:center;margin-top:12px}
+.tick{width:64px;height:64px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;margin:6px auto 14px}
+.tick .i{width:30px;height:30px;stroke-width:2.4}
+.okh{text-align:center}
+.okh h3{font:700 18px "Sora",sans-serif;margin:0}
+.rc{margin:16px 0 0;border-top:1px solid var(--line)}
+.rc div{display:flex;justify-content:space-between;gap:16px;padding:11px 0;border-bottom:1px solid var(--line);font-size:14px}
+.rc dt{color:var(--muted)}.rc dd{margin:0;font-weight:600;text-align:right}
+
+.notif{position:fixed;left:12px;right:12px;top:calc(10px + env(safe-area-inset-top,0px));max-width:416px;margin:0 auto;background:rgba(26,26,26,.97);color:#F4F6F4;border:1px solid rgba(255,255,255,.08);border-radius:22px;padding:14px 16px;display:flex;gap:12px;align-items:center;z-index:20;transform:translateY(-170%);transition:transform .3s ease;box-shadow:0 12px 32px rgba(0,0,0,.4);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);cursor:pointer}
+.notif.show{transform:none}
+.ni{width:44px;height:44px;border-radius:12px;background:#39FF5E;display:grid;place-items:center;flex:none}
+.nt{flex:1;min-width:0}
+.nt b{display:block;font-size:15px;font-weight:700}
+.nt span{display:block;font-size:14px;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.notif time,.nc time{font-size:12px;color:#9AA39A;align-self:flex-start;white-space:nowrap}
+#v-notif.on{background:linear-gradient(180deg,#070A07,#0F1710);margin:-14px -20px 0;padding:26px 16px 32px;min-height:70vh;color:#F4F6F4}
+#v-notif .sub{color:#9AA39A}
+#v-notif .rows li{border:0}
+.nc{display:flex;gap:12px;align-items:center;background:#1A1A1A;border-radius:22px;padding:14px 16px;margin-bottom:10px}
+.vcard{position:relative;overflow:hidden;border-radius:24px;padding:18px 20px;min-height:190px;background:linear-gradient(135deg,#0B0D0B,#18201A);color:#F4F6F4;box-shadow:inset 0 0 0 1px rgba(57,255,94,.35);display:flex;flex-direction:column;justify-content:space-between}
+.vcard::after{content:"";position:absolute;right:-20px;bottom:-34px;width:170px;height:170px;background:#39FF5E;opacity:.16;clip-path:polygon(0 0,28% 0,50% 62%,72% 0,100% 0,62% 100%,38% 100%)}
+.vcard>*{position:relative;z-index:1}
+.vtop,.vmeta{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:#A9B3A9}
+.vtop span{font:700 19px "Sora",sans-serif;color:#39FF5E;letter-spacing:-.03em}
+.vnum{font:600 20px "Sora",sans-serif;letter-spacing:.08em;font-variant-numeric:tabular-nums}
+.usd{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:16px;padding:14px 16px;border:1px solid var(--line);border-radius:18px}
+.usd small{display:block;color:var(--muted);font-size:13px}
+.usd b{font:700 24px "Sora",sans-serif;letter-spacing:-.03em}
+.rate{font-size:13px;color:var(--muted);text-align:right;max-width:150px}
+.fxprev{margin-top:10px;font-size:14px;color:var(--muted)}
+.fxprev b{color:var(--text)}
+.chip.on{background:var(--accent);color:var(--accent-ink)}
+.vname{font-weight:600;font-size:14px;letter-spacing:.12em;text-transform:uppercase;min-height:20px;opacity:.9}
+.vcard[data-skin="neon"]{background:linear-gradient(135deg,#39FF5E,#1FD14A);color:#04170A;box-shadow:none}
+.vcard[data-skin="neon"] .vtop,.vcard[data-skin="neon"] .vmeta{color:rgba(4,23,10,.72)}
+.vcard[data-skin="neon"] .vtop span{color:#04170A}
+.vcard[data-skin="neon"] .eye{background:rgba(4,23,10,.12);color:#04170A}
+.vcard[data-skin="neon"]::after{background:#04170A;opacity:.12}
+.vcard[data-skin="branco"]{background:linear-gradient(135deg,#FFFFFF,#E6EAE6);color:#0B0D0B;box-shadow:inset 0 0 0 1px #D6DBD6}
+.vcard[data-skin="branco"] .vtop,.vcard[data-skin="branco"] .vmeta{color:#566056}
+.vcard[data-skin="branco"] .vtop span{color:#0B0D0B}
+.vcard[data-skin="branco"] .eye{background:rgba(0,0,0,.08);color:#0B0D0B}
+.vcard[data-skin="branco"]::after{background:#39FF5E;opacity:.55}
+.vcard[data-skin="grafite"]{background:linear-gradient(135deg,#323932,#10140F);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12)}
+.vcard[data-pat="linhas"]::after{clip-path:none;width:100%;height:100%;right:0;bottom:0;background:repeating-linear-gradient(135deg,transparent 0 14px,currentColor 14px 16px);opacity:.1}
+.vcard[data-pat="pontos"]::after{clip-path:none;width:100%;height:100%;right:0;bottom:0;background:radial-gradient(currentColor 1.6px,transparent 2.2px) 0 0/18px 18px;opacity:.14}
+.vcard[data-pat="liso"]::after{display:none}
+.lab{font-size:13px;font-weight:500;color:var(--muted);margin:18px 0 6px}
+.sw{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:13px;font-weight:600}
+.sw i{width:18px;height:18px;border-radius:50%;display:inline-block;border:1px solid var(--line)}
+.sw.on{border-color:var(--sel);box-shadow:0 0 0 1px var(--sel)}
+.sw .i{width:18px;height:18px}
+.vname{max-width:56%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vcard>.vstk{position:absolute;right:18px;bottom:46px;display:flex;gap:8px;color:#39FF5E}
+.vstk span{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.1)}
+.vstk .i{width:20px;height:20px}
+.vcard[data-skin="neon"] .vstk{color:#04170A}
+.vcard[data-skin="branco"] .vstk{color:#0B0D0B}
+.vcard[data-skin="neon"] .vstk span,.vcard[data-skin="branco"] .vstk span{background:rgba(0,0,0,.1)}
+.vcard>.vdraw{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
+.vcard>canvas.vdraw.on{pointer-events:auto;touch-action:none;cursor:crosshair}
+.vdraw[hidden]{display:none}
+.vcard.vert{width:260px;min-height:0;aspect-ratio:504/800;padding:20px;margin:8px auto 0;justify-content:flex-start}
+.vcard.vert .vnum{display:none}
+.vcard.vert .vname{margin-top:auto;max-width:100%;font-size:13px}
+.vcard.vert .vmeta{margin-top:8px}
+.vcard.vert .vmeta span:last-child{display:none}
+.vcard.vert .vstk{left:20px;right:auto;top:46%;bottom:auto}
+.vcard>.chipg{position:absolute;left:20px;top:92px;width:50px;height:38px;border-radius:8px;background:#D6B25C;border:1px solid #A08038}
+@media(prefers-reduced-motion:reduce){.sheet,.notif{transition:none}}
+.fb{display:none}
+.tcard{margin-top:16px;padding:16px;border:1px solid var(--line);border-radius:20px}
+.tcard b{font:600 16px "Sora",sans-serif}
+.tcard small{color:var(--muted);font-size:13px}
+.bar{height:8px;border-radius:4px;background:var(--chip);margin:10px 0 6px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--accent);border-radius:4px}
+.trow{display:flex;gap:10px;margin-top:12px}
+.trow .btn{margin-top:0;flex:1}
+.ric.ok{background:var(--accent);color:var(--accent-ink)}
+a.btn{display:block;text-align:center;text-decoration:none}
+a.btn[hidden]{display:none}
+.welcome{position:fixed;inset:0;z-index:30;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:calc(24px + env(safe-area-inset-top,0px)) 24px calc(24px + env(safe-area-inset-bottom,0px));overflow:auto}
+.welcome[hidden]{display:none}
+.wbox{max-width:420px;width:100%}
+.wl{padding-left:20px;color:var(--muted);line-height:1.6}
+#fbout{min-height:150px;font-size:14px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></symbol>
+<symbol id="i-pay" viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8"/></symbol>
+<symbol id="i-in" viewBox="0 0 24 24"><path d="M17 7L7 17M15 17H7V9"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15zM10 21h4"/></symbol>
+<symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+<symbol id="i-eyeoff" viewBox="0 0 24 24"><path d="M3 3l18 18M10.6 6.1A9.6 9.6 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4M6.5 7.6C3.9 9.2 2 12 2 12s3.5 7 10 7c1.5 0 2.8-.4 4-.9"/></symbol>
+<symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 3L5 14h6l-1 7 8-11h-6z"/></symbol>
+<symbol id="i-drop" viewBox="0 0 24 24"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></symbol>
+<symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/></symbol>
+<symbol id="i-tv" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M9 21h6M12 17v4"/></symbol>
+<symbol id="i-store" viewBox="0 0 24 24"><path d="M4 9l1.2-5h13.6L20 9a3 3 0 0 1-5.3 1.9 3 3 0 0 1-5.4 0A3 3 0 0 1 4 9zM5 13v7h14v-7"/></symbol>
+<symbol id="i-bank" viewBox="0 0 24 24"><path d="M3 10l9-6 9 6M5 10v8M9.7 10v8M14.3 10v8M19 10v8M3 21h18"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+<symbol id="i-back" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+<symbol id="i-del" viewBox="0 0 24 24"><path d="M21 5H9l-6 7 6 7h12zM13 9l5 6M18 9l-5 6"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z"/></symbol>
+<symbol id="i-card" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 10h18M7 15h4"/></symbol>
+</defs></svg>
+
+<div class="app">
+  <header class="top">
+    <div class="logo"><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#000" stroke="#39FF5E" stroke-opacity=".4"/><path d="M6 8h5.2l4.8 12.4L20.8 8H26l-7.6 17h-4.8z" fill="#39FF5E"/></svg><span>vamora</span></div>
+    <button class="iconbtn" id="bell" aria-label="Avisos"><svg class="i" aria-hidden="true"><use href="#i-bell"/></svg><i id="badge" hidden>0</i></button>
+  </header>
+  <p class="proto">Protótipo com dados fictícios. Nenhum dinheiro real é movimentado.</p>
+
+  <main>
+    <section class="view on" id="v-home" aria-label="Início">
+      <div class="card">
+        <div class="lbl"><span>Saldo disponível</span><button class="eye" id="eye" aria-label="Mostrar ou esconder saldo"></button></div>
+        <div class="amt" id="bal"></div>
+        <div class="meta">Conta em meticais</div>
+      </div>
+      <div class="quick">
+        <button class="q" data-go="topup"><span><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></span>Carregar</button>
+        <button class="q" data-go="pay"><span><svg class="i" aria-hidden="true"><use href="#i-pay"/></svg></span>Pagar</button>
+        <button class="q" data-go="card"><span><svg class="i" aria-hidden="true"><use href="#i-card"/></svg></span>Cartão</button>
+        <button class="q" data-go="hist"><span><svg class="i" aria-hidden="true"><use href="#i-list"/></svg></span>Atividade</button>
+      </div>
+      <h2>Atividade recente <button data-go="hist">Ver tudo</button></h2>
+      <ul class="rows" id="recent"></ul>
+      <div class="tcard"><b>Teste da Vamora</b><div class="bar"><i id="tbar"></i></div><small id="tprog">0 de 6 missões</small>
+        <div class="trow"><button class="btn" id="tmis">Ver missões</button><button class="btn ghost" id="tfb">Dar opinião</button></div></div>
+      <button class="btn ghost" id="demo">Ver demonstração</button>
+      <div class="cap" id="cap" hidden></div>
+      <div class="fb">
+        <h2>Diz-nos o que achaste</h2>
+        <p class="sub">A tua opinião decide o que mantemos, melhoramos ou retiramos.</p>
+        <div class="stars" id="stars" role="group" aria-label="Avaliação"></div>
+        <textarea class="field" id="fbtext" placeholder="O que gostaste? O que faltou?"></textarea>
+        <button class="btn ghost" id="fbsend">Enviar opinião</button>
+        <div class="cap" id="fbmsg"></div>
+      </div>
+    </section>
+
+    <section class="view" id="v-pay" aria-label="Pagar">
+      <h1>Pagar</h1>
+      <p class="sub">Escolhe o que queres pagar.</p>
+      <div id="cats"></div>
+      <div id="payform" hidden>
+        <label for="ref" id="reflabel">Referência</label>
+        <input class="field" id="ref" inputmode="numeric" autocomplete="off">
+        <label for="payamt">Valor (MT)</label>
+        <input class="field" id="payamt" inputmode="decimal" placeholder="0,00" autocomplete="off">
+        <div class="err" id="payerr"></div>
+        <button class="btn" id="paygo">Continuar</button>
+      </div>
+    </section>
+
+    <section class="view" id="v-topup" aria-label="Carregar">
+      <h1>Carregar saldo</h1>
+      <p class="sub">Escolhe de onde vem o dinheiro.</p>
+      <div id="methods"></div>
+      <label for="topamt">Valor (MT)</label>
+      <input class="field" id="topamt" inputmode="decimal" placeholder="0,00" autocomplete="off">
+      <div class="chips" id="topchips"></div>
+      <div class="err" id="toperr"></div>
+      <button class="btn" id="topgo">Continuar</button>
+    </section>
+
+    <section class="view" id="v-card" aria-label="Cartão virtual">
+      <h1>Cartão virtual</h1>
+      <p class="sub">Paga compras online no estrangeiro em dólares.</p>
+      <div class="vcard" id="vcard" data-skin="preto" data-pat="v"><img class="vdraw" id="vimg" alt="" hidden>
+        <div class="vtop"><span>vamora</span><button class="eye" id="vreveal" aria-label="Mostrar dados do cartão"></button></div>
+        <div class="vnum" id="vnum"></div>
+        <div class="vname" id="vname"></div>
+        <div class="vstk"></div>
+        <div class="vmeta"><span>Validade 12/29 · USD</span><span id="vcvv"></span></div>
+      </div>
+      <button class="btn ghost" id="custom">Personalizar cartão</button>
+      <div class="usd"><div><small>Saldo em dólares</small><b id="usdbal"></b></div><div class="rate" id="rate"></div></div>
+      <h2>Converter meticais em dólares</h2>
+      <label for="fxamt">Valor em meticais (MT)</label>
+      <input class="field" id="fxamt" inputmode="decimal" placeholder="0,00" autocomplete="off">
+      <div class="fxprev" id="fxprev"></div>
+      <div class="err" id="fxerr"></div>
+      <button class="btn" id="fxgo">Converter</button>
+      <h2>Simular compra online</h2>
+      <div class="chips" id="shops"></div>
+      <label for="shopamt">Valor em dólares (US$)</label>
+      <input class="field" id="shopamt" inputmode="decimal" placeholder="0,00" autocomplete="off">
+      <div class="err" id="shoperr"></div>
+      <button class="btn ghost" id="shopgo">Pagar com o cartão</button>
+      <p class="cap">Taxa, comissão e cartão de demonstração. Os valores reais dependem do parceiro licenciado.</p>
+    </section>
+
+    <section class="view" id="v-skin" aria-label="Personalizar cartão">
+      <h1>Personalizar cartão</h1>
+      <p class="sub">Escolhe o estilo do teu cartão Vamora. O desenho aparece no cartão físico.</p>
+      <div class="vcard vert" id="pcard" data-skin="preto" data-pat="v"><canvas class="vdraw" id="cv"></canvas><div class="chipg"></div>
+        <div class="vtop"><span>vamora</span></div>
+        <div class="vnum">•••• •••• •••• 4821</div>
+        <div class="vname"></div>
+        <div class="vstk"></div>
+        <div class="vmeta"><span>Validade 12/29 · USD</span><span>CVV •••</span></div>
+      </div>
+      <div class="lab">Cor</div>
+      <div class="chips" id="skins"></div>
+      <div class="lab">Padrão</div>
+      <div class="chips" id="pats"></div>
+      <div class="lab">Adesivos (até 3)</div>
+      <div class="chips" id="stks"></div>
+      <div class="cap" id="stkmsg"></div>
+      <div class="lab">Desenho livre</div>
+      <div class="chips"><button class="sw" id="drawtoggle">Desenhar no cartão</button><button class="sw" id="drawclear">Limpar desenho</button></div>
+      <label for="cname">Nome no cartão</label>
+      <input class="field" id="cname" maxlength="22" placeholder="O teu nome" autocomplete="off">
+      <button class="btn" id="saveskin">Guardar estilo</button>
+      <button class="btn ghost" id="cancelskin">Cancelar</button>
+      <h2>Pedir cartão físico</h2>
+      <button class="row pick sel" data-ct="pers"><div class="ric"><svg class="i" aria-hidden="true"><use href="#i-card"/></svg></div><div class="rt"><b>Personalizado</b><small>Com o teu nome, adesivos e desenho · 500 MT</small></div></button>
+      <button class="row pick" data-ct="class"><div class="ric"><svg class="i" aria-hidden="true"><use href="#i-card"/></svg></div><div class="rt"><b>Clássico</b><small>Design padrão da Vamora · 350 MT</small></div></button>
+      <label for="caddr">Local de entrega</label>
+      <input class="field" id="caddr" placeholder="Morada ou ponto de levantamento" autocomplete="off">
+      <div class="err" id="ordererr"></div>
+      <button class="btn" id="orderbtn">Pedir cartão físico</button>
+      <p class="cap">Taxa única de emissão e prazos ilustrativos. Os valores reais dependem do parceiro emissor.</p>
+    </section>
+
+    <section class="view" id="v-missions" aria-label="Missões">
+      <h1>Missões do teste</h1>
+      <p class="sub">Faz estas 6 tarefas, por qualquer ordem. Os dados são fictícios.</p>
+      <ul class="rows" id="mlist"></ul>
+      <div id="mdone" hidden><p class="sub">Missões concluídas! Agora diz-nos o que achaste.</p><button class="btn" id="mtofb">Dar opinião</button></div>
+      <button class="btn ghost" id="mreset">Recomeçar missões</button>
+      <button class="btn ghost" data-go="home">Voltar ao Início</button>
+    </section>
+
+    <section class="view" id="v-feedback" aria-label="Opinião">
+      <h1>A tua opinião</h1>
+      <p class="sub">Leva 2 minutos e ajuda-nos a decidir o que manter, melhorar ou retirar.</p>
+      <div class="lab">Facilidade de uso (1 a 5)</div><div class="chips" data-rate="ease"></div>
+      <div class="lab">Design (1 a 5)</div><div class="chips" data-rate="design"></div>
+      <div class="lab">Confiança (1 a 5)</div><div class="chips" data-rate="trust"></div>
+      <div class="lab">Usarias a Vamora?</div><div class="chips" data-opt="use"></div>
+      <div class="lab">Que comissão de câmbio acharias aceitável?</div><div class="chips" data-opt="fee"></div>
+      <label for="fbconf">O que foi confuso?</label>
+      <textarea class="field" id="fbconf"></textarea>
+      <label for="fbmiss">O que falta?</label>
+      <textarea class="field" id="fbmiss"></textarea>
+      <label for="fbname">O teu nome (opcional)</label>
+      <input class="field" id="fbname" maxlength="40" autocomplete="off">
+      <label for="fbout">A tua resposta</label>
+      <textarea class="field" id="fbout" readonly></textarea>
+      <a class="btn" id="fbwa" target="_blank" rel="noopener" hidden>Enviar por WhatsApp</a>
+      <a class="btn" id="fbmail" target="_blank" rel="noopener" hidden>Enviar por email</a>
+      <button class="btn ghost" id="fbcopy">Copiar resposta</button>
+      <div class="cap" id="fbstate">Só envias a tua opinião se quiseres. Nada é enviado automaticamente.</div>
+    </section>
+
+    <section class="view" id="v-hist" aria-label="Atividade">
+      <h1>Atividade</h1>
+      <p class="sub">Todos os teus movimentos.</p>
+      <ul class="rows" id="all"></ul>
+    </section>
+
+    <section class="view" id="v-notif" aria-label="Avisos">
+      <h1>Avisos</h1>
+      <p class="sub">Cada movimento da tua conta fica registado aqui.</p>
+      <div id="nlist"></div>
+    </section>
+  </main>
+
+  <nav aria-label="Navegação principal">
+    <button data-go="home" aria-current="page"><span class="tb"><svg class="i" aria-hidden="true"><use href="#i-home"/></svg></span>Início</button>
+    <button data-go="pay"><span class="tb"><svg class="i" aria-hidden="true"><use href="#i-pay"/></svg></span>Pagar</button>
+    <button data-go="card"><span class="tb"><svg class="i" aria-hidden="true"><use href="#i-card"/></svg></span>Cartão</button>
+    <button data-go="topup"><span class="tb"><svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></span>Carregar</button>
+    <button data-go="hist"><span class="tb"><svg class="i" aria-hidden="true"><use href="#i-list"/></svg></span>Atividade</button>
+  </nav>
+</div>
+
+<div class="notif" id="notif" role="status" aria-live="polite"></div>
+<div class="welcome" id="welcome" role="dialog" aria-modal="true" aria-label="Bem-vindo ao teste"><div class="wbox">
+  <div class="logo"><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><rect width="32" height="32" rx="9" fill="#000" stroke="#39FF5E" stroke-opacity=".4"/><path d="M6 8h5.2l4.8 12.4L20.8 8H26l-7.6 17h-4.8z" fill="#39FF5E"/></svg><span>vamora</span></div>
+  <h1>Teste da Vamora</h1>
+  <ul class="wl"><li>É uma demonstração com dinheiro fictício. Nada é cobrado.</li><li>Demora cerca de 5 minutos: faz as 6 missões.</li><li>No fim, diz-nos o que achaste. Só envias a tua opinião se quiseres.</li><li>Não pedimos dados bancários nem palavras-passe.</li></ul>
+  <label for="wname">O teu nome (opcional)</label>
+  <input class="field" id="wname" maxlength="40" autocomplete="off">
+  <button class="btn" id="wstart">Começar o teste</button>
+</div></div>
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Confirmar operação"></div>
+
+<script>
+(function(){
+  const $=s=>document.querySelector(s),$$=s=>Array.from(document.querySelectorAll(s));
+  const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  const fmt=n=>n.toLocaleString("pt-PT",{minimumFractionDigits:2,maximumFractionDigits:2,useGrouping:"always"})+" MT";
+  const num=v=>{const n=parseFloat(String(v).replace(/\s/g,"").replace(",","."));return isFinite(n)?n:0};
+  const ic=n=>'<svg class="i" aria-hidden="true"><use href="#i-'+n+'"/></svg>';
+  const APP='<div class="ni"><svg viewBox="0 0 32 32" width="24" height="24" aria-hidden="true"><path d="M6 8h5.2l4.8 12.4L20.8 8H26l-7.6 17h-4.8z" fill="#031A0A"/></svg></div>';
+
+  const state={balance:2500,hidden:false,unread:0,usd:20,reveal:false,
+    tx:[{k:"in",t:"Carregamento via M-Pesa",d:"Ontem, 20:50",v:1000},{k:"bolt",t:"Eletricidade",d:"Ontem, 15:40",v:-500},{k:"phone",t:"Recarga de telemóvel",d:"Há 3 dias",v:-100}],
+    notifs:[{t:"Saldo carregado!",l:"+1 000,00 MT · via M-Pesa",d:"Ontem 20:50"},{t:"Pagamento efetuado!",l:"−500,00 MT · Eletricidade",d:"Ontem 15:40"},{t:"Pagamento efetuado!",l:"−100,00 MT · Recarga de telemóvel",d:"Há 3 dias"}]};
+  const cats=[
+    {k:"phone",n:"Recarga de telemóvel",d:"Saldo e pacotes",f:"Número de telemóvel",p:"84 000 0000"},
+    {k:"bolt",n:"Eletricidade",d:"Contador pré-pago",f:"Número do contador",p:"Número do contador"},
+    {k:"drop",n:"Água",d:"Faturas de água",f:"Número de cliente",p:"Número de cliente"},
+    {k:"tv",n:"TV e internet",d:"Subscrições",f:"Número de subscritor",p:"Número de subscritor"},
+    {k:"store",n:"Comerciante",d:"Código ou QR",f:"Código do comerciante",p:"Código ou QR"}];
+  const methods=[
+    {k:"phone",n:"M-Pesa",d:"Carteira móvel"},{k:"phone",n:"e-Mola",d:"Carteira móvel"},
+    {k:"phone",n:"M-Kesh",d:"Carteira móvel"},{k:"bank",n:"Transferência bancária",d:"A partir da tua conta"}];
+  let selCat=null,selMethod=null,pending=null,pin="",stage="pin",nTimer;
+
+  const money=v=>(v>0?"+":"−")+fmt(Math.abs(v));
+  const usd=n=>"US$ "+n.toLocaleString("pt-PT",{minimumFractionDigits:2,maximumFractionDigits:2,useGrouping:"always"});
+  const txRow=t=>'<li class="row"><div class="ric">'+ic(t.k)+'</div><div class="rt"><b>'+esc(t.t)+'</b><small>'+esc(t.d)+'</small></div><div class="v'+(t.v>0?" in":"")+'">'+(t.c==="USD"?(t.v>0?"+":"−")+usd(Math.abs(t.v)):money(t.v))+'</div></li>';
+  function render(){
+    $("#bal").textContent=state.hidden?"••••• MT":fmt(state.balance);
+    $("#eye").innerHTML=ic(state.hidden?"eyeoff":"eye");
+    $("#recent").innerHTML=state.tx.slice(0,3).map(txRow).join("");
+    $("#all").innerHTML=state.tx.map(txRow).join("");
+  }
+  function go(v){
+    $$(".view").forEach(s=>s.classList.toggle("on",s.id==="v-"+v));
+    $$("nav button").forEach(b=>b.dataset.go===v?b.setAttribute("aria-current","page"):b.removeAttribute("aria-current"));
+    if(v==="card")drawCard();window.scrollTo(0,0);
+  }
+  $$("[data-go]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.go)));
+  $("#eye").addEventListener("click",()=>{state.hidden=!state.hidden;render()});
+
+  // Pagar
+  $("#cats").innerHTML=cats.map((c,i)=>'<button class="row pick" data-c="'+i+'"><div class="ric">'+ic(c.k)+'</div><div class="rt"><b>'+c.n+'</b><small>'+c.d+'</small></div></button>').join("");
+  $$("[data-c]").forEach(b=>b.addEventListener("click",()=>{
+    selCat=cats[+b.dataset.c];
+    $$("[data-c]").forEach(x=>x.classList.toggle("sel",x===b));
+    $("#payform").hidden=false;$("#reflabel").textContent=selCat.f;$("#ref").placeholder=selCat.p;$("#payerr").textContent="";
+  }));
+  $("#paygo").addEventListener("click",()=>{
+    const a=num($("#payamt").value),r=$("#ref").value.trim();
+    if(!r)return $("#payerr").textContent="Preenche o campo “"+selCat.f+"”.";
+    if(a<=0)return $("#payerr").textContent="Indica um valor maior que zero.";
+    if(a>state.balance)return $("#payerr").textContent="Saldo insuficiente. Carrega a conta para continuar.";
+    $("#payerr").textContent="";
+    openSheet({kind:"pay",k:selCat.k,t:selCat.n,ref:r,amount:a});
+  });
+
+  // Carregar
+  $("#methods").innerHTML=methods.map((m,i)=>'<button class="row pick" data-m="'+i+'"><div class="ric">'+ic(m.k)+'</div><div class="rt"><b>'+m.n+'</b><small>'+m.d+'</small></div></button>').join("");
+  $$("[data-m]").forEach(b=>b.addEventListener("click",()=>{
+    selMethod=methods[+b.dataset.m];
+    $$("[data-m]").forEach(x=>x.classList.toggle("sel",x===b));$("#toperr").textContent="";
+  }));
+  $("#topchips").innerHTML=[100,500,1000,2000].map(v=>'<button class="chip" data-v="'+v+'">'+v+' MT</button>').join("");
+  $$("#topchips .chip").forEach(b=>b.addEventListener("click",()=>{$("#topamt").value=b.dataset.v}));
+  $("#topgo").addEventListener("click",()=>{
+    const a=num($("#topamt").value);
+    if(!selMethod)return $("#toperr").textContent="Escolhe de onde vem o dinheiro.";
+    if(a<=0)return $("#toperr").textContent="Indica um valor maior que zero.";
+    $("#toperr").textContent="";
+    openSheet({kind:"top",k:"in",t:"Carregamento via "+selMethod.n,ref:selMethod.n,amount:a});
+  });
+
+  // Confirmação com PIN e comprovativo
+  function openSheet(p){pending=p;pin="";stage="pin";drawSheet();$("#scrim").classList.add("open");$("#sheet").classList.add("open")}
+  function closeSheet(){$("#scrim").classList.remove("open");$("#sheet").classList.remove("open")}
+  $("#scrim").addEventListener("click",()=>{if(stage==="pin")closeSheet()});
+  function drawSheet(){
+    const s=$("#sheet"),pay=pending.kind==="pay";
+    if(stage==="ok"){
+      const when=new Date().toLocaleTimeString("pt-PT",{hour:"2-digit",minute:"2-digit"});
+      if(pending.custom){s.innerHTML='<div class="grab"></div><div class="okh"><div class="tick">'+ic("check")+'</div><h3>'+pending.okTitle+'</h3><div class="big">'+pending.big+'</div></div><dl class="rc">'+pending.rows().map(r=>'<div><dt>'+r[0]+'</dt><dd>'+r[1]+'</dd></div>').join("")+'<div><dt>Hoje às</dt><dd>'+when+'</dd></div></dl><button class="btn" id="done">Concluir</button>';$("#done").addEventListener("click",()=>{closeSheet();go(pending.after||"home")});return}
+      s.innerHTML='<div class="grab"></div><div class="okh"><div class="tick">'+ic("check")+'</div><h3>'+(pay?"Pagamento concluído":"Saldo carregado")+'</h3><div class="big">'+(pay?"−":"+")+fmt(pending.amount)+'</div></div><dl class="rc"><div><dt>'+(pay?"Para":"Origem")+'</dt><dd>'+esc(pay?pending.t:pending.ref)+'</dd></div>'+(pay?'<div><dt>Referência</dt><dd>'+esc(pending.ref)+'</dd></div>':"")+'<div><dt>Hoje às</dt><dd>'+when+'</dd></div><div><dt>Saldo atual</dt><dd>'+fmt(state.balance)+'</dd></div></dl><button class="btn" id="done">Concluir</button>';
+      $("#done").addEventListener("click",()=>{closeSheet();go("home")});
+      return;
+    }
+    let d="";for(let k=0;k<4;k++)d+='<span class="dot'+(k<pin.length?" f":"")+'"></span>';
+    let pad="";for(const n of "123456789")pad+='<button data-k="'+n+'">'+n+'</button>';
+    pad+='<button data-k="x" aria-label="Cancelar">'+ic("x")+'</button><button data-k="0">0</button><button data-k="b" aria-label="Apagar">'+ic("del")+'</button>';
+    s.innerHTML='<div class="grab"></div><div class="sum">'+(pending.custom?pending.sum:pay?"Pagar "+esc(pending.t)+" · "+esc(pending.ref):esc(pending.t))+'</div><div class="big">'+(pending.custom?pending.big:fmt(pending.amount))+'</div><div class="dots" aria-label="PIN">'+d+'</div><div class="pad">'+pad+'</div><div class="hint">Demonstração: qualquer PIN de 4 dígitos serve.</div>';
+    $$("#sheet .pad button").forEach(b=>b.addEventListener("click",()=>key(b.dataset.k)));
+  }
+  function key(k){
+    if(k==="x")return closeSheet();
+    if(k==="b"){pin=pin.slice(0,-1);return drawSheet()}
+    if(pin.length<4)pin+=k;
+    drawSheet();
+    if(pin.length===4)setTimeout(finish,250);
+  }
+  function apply(p){
+    const sign=p.kind==="pay"?-1:1;
+    state.balance+=sign*p.amount;
+    state.tx.unshift({k:p.k,t:p.kind==="pay"?p.t+" · "+p.ref:p.t,d:"Agora",v:sign*p.amount});
+    render();notify(p);
+  }
+  function finish(){
+    if(pending.custom)pending.run();else apply(pending);stage="ok";drawSheet();
+    $("#payamt").value="";$("#ref").value="";$("#topamt").value="";
+  }
+
+  // Avisos no estilo do ecrã de bloqueio
+  const rel=ts=>{const m=Math.floor((Date.now()-ts)/60000);return m<1?"agora":m<60?"há "+m+" min":"há "+Math.floor(m/60)+"h"};
+  function drawNotifs(){
+    $("#nlist").innerHTML=state.notifs.map(x=>'<div class="nc">'+APP+'<div class="nt"><b>'+x.t+'</b><span>'+x.l+'</span></div><time>'+(x.d||rel(x.ts))+'</time></div>').join("");
+    const b=$("#badge");b.textContent=state.unread;b.hidden=state.unread===0;
+  }
+  function banner(t,l){
+    const n=$("#notif");
+    n.innerHTML=APP+'<div class="nt"><b>'+t+'</b><span>'+l+'</span></div><time>agora</time>';
+    n.classList.add("show");clearTimeout(nTimer);
+    nTimer=setTimeout(()=>n.classList.remove("show"),5000);
+  }
+  function push(t,l){state.notifs.unshift({t:t,l:l,ts:Date.now()});state.unread++;drawNotifs();mission(t)}
+  function lowAlert(){const l="Restam "+fmt(state.balance)+". Carrega a tua conta.";banner("Saldo baixo!",l);push("Saldo baixo!",l)}
+  function notify(p){
+    const pay=p.kind==="pay",t=pay?"Pagamento efetuado!":"Saldo carregado!";
+    const l=pay?"−"+fmt(p.amount)+" · "+esc(p.t)+" ("+esc(p.ref)+")":"+"+fmt(p.amount)+" · via "+esc(p.ref);
+    banner(t,l);push(t,l);
+    if(pay&&state.balance<200)setTimeout(lowAlert,1500);
+  }
+  $("#notif").addEventListener("click",()=>$("#notif").classList.remove("show"));
+  $("#bell").addEventListener("click",()=>{state.unread=0;drawNotifs();go("notif")});
+
+  // Demonstração automática
+  let demoOn=false,demoT=[];
+  function stopDemo(){demoT.forEach(clearTimeout);demoT=[];demoOn=false;$("#demo").textContent="Ver demonstração";$("#cap").hidden=true}
+  $("#demo").addEventListener("click",()=>{
+    if(demoOn)return stopDemo();
+    demoOn=true;go("home");$("#demo").textContent="Parar demonstração";
+    const steps=[
+      ["1 de 4 · Carregar 1 000 MT via M-Pesa",()=>apply({kind:"top",k:"in",t:"Carregamento via M-Pesa",ref:"M-Pesa",amount:1000})],
+      ["2 de 4 · Pagar eletricidade",()=>apply({kind:"pay",k:"bolt",t:"Eletricidade",ref:"contador 0123",amount:Math.min(700,state.balance)})],
+      ["3 de 4 · Pagar recarga de telemóvel",()=>apply({kind:"pay",k:"phone",t:"Recarga de telemóvel",ref:"84 000 0000",amount:Math.min(150,state.balance)})],
+      ["4 de 4 · Pagar TV e internet",()=>apply({kind:"pay",k:"tv",t:"TV e internet",ref:"subscritor 4567",amount:Math.max(state.balance-120,1)})]];
+    steps.forEach((s,i)=>demoT.push(setTimeout(()=>{$("#cap").hidden=false;$("#cap").textContent="Demonstração · "+s[0];s[1]()},i*4500)));
+    demoT.push(setTimeout(()=>{stopDemo();$("#cap").hidden=false;$("#cap").textContent="Demonstração terminada. Toca no sino para ver os avisos."},steps.length*4500+2500));
+  });
+
+  // Cartão virtual
+  const RATE=64,FEE=0.02,SHOPS=["Shein","AliExpress","Temu","Subscrição"];
+  let shop=null;
+  function fxPrev(){const a=num($("#fxamt").value);$("#fxprev").innerHTML=a>0?"Recebes <b>"+usd(a/RATE*(1-FEE))+"</b>":""}
+  function drawCard(){
+    $("#vnum").textContent=state.reveal?"4000 0000 0000 4821":"•••• •••• •••• 4821";
+    $("#vcvv").textContent=state.reveal?"CVV 123":"CVV •••";
+    $("#vreveal").innerHTML=ic(state.reveal?"eyeoff":"eye");
+    $("#usdbal").textContent=usd(state.usd);
+    $("#rate").textContent="1 US$ = "+fmt(RATE)+" · comissão "+(FEE*100)+"%";
+    fxPrev();
+  }
+  $("#fxamt").addEventListener("input",fxPrev);
+  $("#vreveal").addEventListener("click",()=>{state.reveal=!state.reveal;drawCard()});
+  $("#shops").innerHTML=SHOPS.map(n=>'<button class="chip" data-s="'+n+'">'+n+'</button>').join("");
+  $$("[data-s]").forEach(b=>b.addEventListener("click",()=>{shop=b.dataset.s;$$("[data-s]").forEach(x=>x.classList.toggle("on",x===b));$("#shoperr").textContent=""}));
+  $("#fxgo").addEventListener("click",()=>{
+    const a=num($("#fxamt").value);
+    if(a<=0)return $("#fxerr").textContent="Indica um valor maior que zero.";
+    if(a>state.balance)return $("#fxerr").textContent="Saldo insuficiente. Carrega a conta para continuar.";
+    $("#fxerr").textContent="";
+    const got=a/RATE*(1-FEE);
+    openSheet({custom:true,sum:"Converter "+fmt(a)+" em dólares",big:usd(got),okTitle:"Conversão concluída",after:"card",
+      rows:()=>[["Recebes",usd(got)],["Taxa","1 US$ = "+fmt(RATE)],["Comissão",(FEE*100)+"%"],["Saldo em dólares",usd(state.usd)]],
+      run:()=>{state.balance-=a;state.usd+=got;state.tx.unshift({k:"card",t:"Conversão para dólares",d:"Agora",v:-a});render();drawCard();
+        const l="−"+fmt(a)+" · +"+usd(got);banner("Conversão efetuada!",l);push("Conversão efetuada!",l);$("#fxamt").value="";fxPrev()}});
+  });
+  $("#shopgo").addEventListener("click",()=>{
+    const a=num($("#shopamt").value),s=shop;
+    if(!s)return $("#shoperr").textContent="Escolhe a loja.";
+    if(a<=0)return $("#shoperr").textContent="Indica um valor maior que zero.";
+    if(a>state.usd)return $("#shoperr").textContent="Saldo em dólares insuficiente. Converte meticais primeiro.";
+    $("#shoperr").textContent="";
+    openSheet({custom:true,sum:"Compra online · "+s,big:usd(a),okTitle:"Compra aprovada",after:"card",
+      rows:()=>[["Loja",s],["Cartão","•••• 4821"],["Saldo em dólares",usd(state.usd)]],
+      run:()=>{state.usd-=a;state.tx.unshift({k:"store",t:"Compra online · "+s,d:"Agora",v:-a,c:"USD"});render();drawCard();
+        const l="−"+usd(a)+" · "+s;banner("Compra no cartão!",l);push("Compra no cartão!",l);$("#shopamt").value=""}});
+  });
+
+  // Personalizar cartão
+  const SKINS=[["preto","Preto","#0B0D0B"],["neon","Neon","#39FF5E"],["branco","Branco","#FFFFFF"],["grafite","Grafite","#2B312B"]];
+  const PATS=[["v","Logótipo"],["linhas","Linhas"],["pontos","Pontos"],["liso","Liso"]];
+  state.card={skin:"preto",pat:"v",name:"",stk:[],draw:""};
+  let draft={skin:"preto",pat:"v",name:"",stk:[],draw:""};
+  const STK=[
+    ["estrela","Estrela",'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>'],
+    ["raio","Raio",'<path d="M13 3L5 14h6l-1 7 8-11h-6z"/>'],
+    ["coracao","Coração",'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.5A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>'],
+    ["chama","Chama",'<path d="M12 3c.5 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2.2 1-3.4 2.2-4.6.2 1.6.9 2.4 2 2.6C10.5 8 11 5.5 12 3z"/>'],
+    ["foguete","Foguete",'<path d="M12 3c3 2.2 5 5.2 5 9.2l-2 3H9l-2-3C7 8.2 9 5.2 12 3z"/><circle cx="12" cy="10" r="1.6"/><path d="M9 15.2L6 18l1 3 3-2M15 15.2L18 18l-1 3-3-2"/>'],
+    ["coroa","Coroa",'<path d="M4 18l-1-10 5 4 4-6 4 6 5-4-1 10zM4 21h16"/>'],
+    ["diamante","Diamante",'<path d="M7 4h10l4 5-9 11L3 9zM3 9h18M9 4l-2 5 5 11M15 4l2 5-5 11"/>'],
+    ["bola","Bola",'<circle cx="12" cy="12" r="9"/><path d="M12 7.5l3.8 2.8-1.4 4.4H9.6l-1.4-4.4zM12 3v4.5M15.8 10.3l5-1.3M14.4 14.7l3 4M9.6 14.7l-3 4M8.2 10.3L3.2 9"/>']];
+  const stkSvg=(p)=>'<svg class="i" viewBox="0 0 24 24" aria-hidden="true">'+p+'</svg>';
+  function paint(el,o){el.dataset.skin=o.skin;el.dataset.pat=o.pat;const n=el.querySelector(".vname");if(n)n.textContent=o.name;const k=el.querySelector(".vstk");if(k)k.innerHTML=(o.stk||[]).map(id=>'<span>'+stkSvg(STK.find(s=>s[0]===id)[2])+'</span>').join("");const im=el.querySelector("img.vdraw");if(im)im.hidden=true;}
+  function drawSkin(){
+    $("#skins").innerHTML=SKINS.map(s=>'<button class="sw'+(draft.skin===s[0]?" on":"")+'" data-k="'+s[0]+'"><i style="background:'+s[2]+'"></i>'+s[1]+'</button>').join("");
+    $("#pats").innerHTML=PATS.map(p=>'<button class="sw'+(draft.pat===p[0]?" on":"")+'" data-p="'+p[0]+'">'+p[1]+'</button>').join("");
+    $$("#skins .sw").forEach(b=>b.addEventListener("click",()=>{draft.skin=b.dataset.k;drawSkin()}));
+    $$("#pats .sw").forEach(b=>b.addEventListener("click",()=>{draft.pat=b.dataset.p;drawSkin()}));
+    $("#stks").innerHTML=STK.map(s=>'<button class="sw'+(draft.stk.includes(s[0])?" on":"")+'" data-s="'+s[0]+'">'+stkSvg(s[2])+s[1]+'</button>').join("");
+    $$("#stks .sw").forEach(b=>b.addEventListener("click",()=>{const k=b.dataset.s,i=draft.stk.indexOf(k);if(i>=0)draft.stk.splice(i,1);else if(draft.stk.length<3)draft.stk.push(k);else{$("#stkmsg").textContent="Podes escolher até 3 adesivos.";return}$("#stkmsg").textContent="";drawSkin()}));
+    paint($("#pcard"),draft);
+  }
+  $("#custom").addEventListener("click",()=>{draft={...state.card,stk:[...state.card.stk]};$("#cname").value=draft.name;drawSkin();go("skin");setupCanvas()});
+  $("#cname").addEventListener("input",()=>{draft.name=$("#cname").value.trim().toUpperCase().slice(0,22);paint($("#pcard"),draft)});
+  $("#cancelskin").addEventListener("click",()=>go("card"));
+  $("#saveskin").addEventListener("click",()=>{
+    state.card={...draft,stk:[...draft.stk]};paint($("#vcard"),state.card);
+    const sn=SKINS.find(s=>s[0]===draft.skin)[1],pn=PATS.find(p=>p[0]===draft.pat)[1];
+    const l="Estilo "+sn+" · "+pn+(draft.name?" · "+esc(draft.name):"");
+    banner("Cartão personalizado!",l);push("Cartão personalizado!",l);go("card");
+  });
+  paint($("#vcard"),state.card);
+
+  // Desenho livre e pedido de cartão físico
+  const cv=$("#cv"),cx=cv.getContext("2d");let drawing=false,penOn=false;
+  const penColor=()=>draft.skin==="neon"?"#04170A":draft.skin==="branco"?"#0B0D0B":"#39FF5E";
+  function setupCanvas(){
+    const p=$("#pcard");cv.width=p.clientWidth;cv.height=p.clientHeight;cx.clearRect(0,0,cv.width,cv.height);
+    if(draft.draw){const i=new Image();i.onload=()=>cx.drawImage(i,0,0,cv.width,cv.height);i.src=draft.draw}
+    penOn=false;cv.classList.remove("on");$("#drawtoggle").classList.remove("on");$("#drawtoggle").textContent="Desenhar no cartão";
+  }
+  const pt=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height]};
+  cv.addEventListener("pointerdown",e=>{if(!penOn)return;drawing=true;cv.setPointerCapture(e.pointerId);const[x,y]=pt(e);cx.strokeStyle=penColor();cx.lineWidth=3;cx.lineCap="round";cx.lineJoin="round";cx.beginPath();cx.moveTo(x,y);cx.lineTo(x+.1,y+.1);cx.stroke()});
+  cv.addEventListener("pointermove",e=>{if(!drawing)return;const[x,y]=pt(e);cx.lineTo(x,y);cx.stroke()});
+  const endDraw=()=>{if(!drawing)return;drawing=false;draft.draw=cv.toDataURL("image/png")};
+  cv.addEventListener("pointerup",endDraw);cv.addEventListener("pointercancel",endDraw);
+  $("#drawtoggle").addEventListener("click",()=>{penOn=!penOn;cv.classList.toggle("on",penOn);$("#drawtoggle").classList.toggle("on",penOn);$("#drawtoggle").textContent=penOn?"A desenhar… toca para parar":"Desenhar no cartão"});
+  $("#drawclear").addEventListener("click",()=>{cx.clearRect(0,0,cv.width,cv.height);draft.draw=""});
+
+  let ctype="pers";const PRICE={pers:500,class:350};
+  $$("[data-ct]").forEach(b=>b.addEventListener("click",()=>{ctype=b.dataset.ct;$$("[data-ct]").forEach(x=>x.classList.toggle("sel",x===b))}));
+  $("#orderbtn").addEventListener("click",()=>{
+    const addr=$("#caddr").value.trim(),p=PRICE[ctype];
+    if(!addr)return $("#ordererr").textContent="Indica onde queres receber o cartão.";
+    if(p>state.balance)return $("#ordererr").textContent="Saldo insuficiente. Carrega a conta para continuar.";
+    $("#ordererr").textContent="";
+    const label=ctype==="pers"?"personalizado":"clássico",nm=ctype==="pers"&&draft.name?esc(draft.name):"—";
+    openSheet({custom:true,sum:"Cartão físico "+label,big:fmt(p),okTitle:"Cartão encomendado",after:"card",
+      rows:()=>[["Tipo",label],["Nome no cartão",nm],["Entrega",esc(addr)],["Prazo","7 a 10 dias úteis (simulação)"],["Saldo atual",fmt(state.balance)]],
+      run:()=>{state.balance-=p;if(ctype==="pers"){state.card={...draft,stk:[...draft.stk]};paint($("#vcard"),state.card)}
+        state.tx.unshift({k:"card",t:"Cartão físico "+label,d:"Agora",v:-p});render();
+        const l="−"+fmt(p)+" · Entrega em 7 a 10 dias úteis";banner("Cartão encomendado!",l);push("Cartão encomendado!",l)}});
+  });
+
+  // Modo teste: missões e opinião
+  const CONFIG={whatsapp:"258840208482",email:""};
+  const MISSIONS=[
+    {id:"m1",t:"Carrega a carteira",d:"Vai a Carregar, escolhe um método e confirma com o PIN.",go:"topup",ev:"Saldo carregado!"},
+    {id:"m2",t:"Paga a eletricidade",d:"Vai a Pagar, escolhe Eletricidade e confirma.",go:"pay",ev:"Pagamento efetuado!"},
+    {id:"m3",t:"Converte meticais em dólares",d:"No ecrã Cartão, usa Converter meticais em dólares.",go:"card",ev:"Conversão efetuada!"},
+    {id:"m4",t:"Faz uma compra online simulada",d:"No ecrã Cartão, escolhe uma loja e paga com o cartão.",go:"card",ev:"Compra no cartão!"},
+    {id:"m5",t:"Personaliza o teu cartão",d:"No ecrã Cartão, toca em Personalizar cartão e guarda o estilo.",go:"card",ev:"Cartão personalizado!"},
+    {id:"m6",t:"Pede o cartão físico",d:"Na personalização, escolhe o modelo, indica a entrega e confirma.",go:"card",ev:"Cartão encomendado!"}];
+  const KEY="vamora_teste_v1";
+  let store={started:false,name:"",done:{}};
+  try{const sv=JSON.parse(localStorage.getItem(KEY)||"null");if(sv)store=Object.assign(store,sv)}catch(e){}
+  const saveStore=()=>{try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}};
+  const doneCount=()=>MISSIONS.filter(m=>store.done[m.id]).length;
+  function mission(t){
+    if(typeof demoOn!=="undefined"&&demoOn)return;
+    const m=MISSIONS.find(x=>x.ev===t);if(!m||store.done[m.id])return;
+    store.done[m.id]=true;saveStore();drawTest();
+    if(doneCount()===MISSIONS.length)setTimeout(()=>banner("Missões concluídas!","Volta ao Início e diz-nos o que achaste."),1800);
+  }
+  function drawTest(){
+    const n=doneCount(),tot=MISSIONS.length;
+    $("#tbar").style.width=(n/tot*100)+"%";$("#tprog").textContent=n+" de "+tot+" missões";
+    $("#mlist").innerHTML=MISSIONS.map(m=>'<li class="row"><div class="ric'+(store.done[m.id]?" ok":"")+'">'+ic(store.done[m.id]?"check":"list")+'</div><div class="rt"><b>'+m.t+'</b><small>'+m.d+'</small></div>'+(store.done[m.id]?'<span class="v in">Feito</span>':'<button class="chip" data-mg="'+m.go+'">Ir</button>')+'</li>').join("");
+    $$("[data-mg]").forEach(b=>b.addEventListener("click",()=>go(b.dataset.mg)));
+    $("#mdone").hidden=n<tot;
+  }
+  $("#tmis").addEventListener("click",()=>go("missions"));
+  $("#tfb").addEventListener("click",()=>{drawFb();go("feedback")});
+  $("#mtofb").addEventListener("click",()=>{drawFb();go("feedback")});
+  $("#mreset").addEventListener("click",()=>{store.done={};saveStore();drawTest()});
+
+  const ans={ease:"",design:"",trust:"",use:"",fee:""};
+  const OPTS={use:["Sim","Talvez","Não"],fee:["Sem comissão","Até 1%","Até 2%","Até 3%","Mais de 3%"]};
+  function buildMsg(){
+    const v=id=>$(id).value.trim()||"—";
+    return ["Teste da Vamora","Nome: "+v("#fbname"),"Missões concluídas: "+doneCount()+"/"+MISSIONS.length,"Facilidade de uso: "+(ans.ease||"—")+"/5","Design: "+(ans.design||"—")+"/5","Confiança: "+(ans.trust||"—")+"/5","Usaria a Vamora: "+(ans.use||"—"),"Comissão de câmbio aceitável: "+(ans.fee||"—"),"O que foi confuso: "+v("#fbconf"),"O que falta: "+v("#fbmiss")].join("\n");
+  }
+  function drawFb(){
+    $$("[data-rate]").forEach(el=>{const k=el.dataset.rate;el.innerHTML=[1,2,3,4,5].map(n=>'<button class="sw'+(+ans[k]===n?" on":"")+'" data-v="'+n+'">'+n+'</button>').join("");
+      Array.from(el.querySelectorAll("button")).forEach(b=>b.addEventListener("click",()=>{ans[k]=b.dataset.v;drawFb()}))});
+    $$("[data-opt]").forEach(el=>{const k=el.dataset.opt;el.innerHTML=OPTS[k].map(o=>'<button class="sw'+(ans[k]===o?" on":"")+'" data-v="'+o+'">'+o+'</button>').join("");
+      Array.from(el.querySelectorAll("button")).forEach(b=>b.addEventListener("click",()=>{ans[k]=b.dataset.v;drawFb()}))});
+    const m=buildMsg();$("#fbout").value=m;
+    const wa=$("#fbwa"),ml=$("#fbmail");
+    const num=(CONFIG.whatsapp||"").replace(/\D/g,"");
+    wa.hidden=!num;if(num)wa.href="https://wa.me/"+num+"?text="+encodeURIComponent(m);
+    ml.hidden=!CONFIG.email;if(CONFIG.email)ml.href="mailto:"+encodeURIComponent(CONFIG.email)+"?subject="+encodeURIComponent("Teste da Vamora")+"&body="+encodeURIComponent(m);
+  }
+  $$("#fbconf,#fbmiss,#fbname").forEach(el=>el.addEventListener("input",drawFb));
+  $("#fbcopy").addEventListener("click",()=>{
+    drawFb();const t=$("#fbout").value;
+    const done=()=>{$("#fbstate").textContent="Resposta copiada. Cola-a numa mensagem e envia a quem te mandou o link."};
+    const fallback=()=>{$("#fbout").select();try{document.execCommand("copy");done()}catch(e){$("#fbstate").textContent="Seleciona o texto acima e copia-o manualmente."}};
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(done,fallback);else fallback();
+  });
+
+  $("#welcome").hidden=store.started;
+  $("#wstart").addEventListener("click",()=>{store.started=true;store.name=$("#wname").value.trim();if(store.name)$("#fbname").value=store.name;saveStore();$("#welcome").hidden=true;drawFb()});
+  if(store.name)$("#fbname").value=store.name;
+  drawTest();drawFb();
+
+  // Opinião
+  let rating=0;
+  $("#stars").innerHTML=[1,2,3,4,5].map(n=>'<button class="star" data-n="'+n+'" aria-label="'+n+' de 5">★</button>').join("");
+  $$(".star").forEach(b=>b.addEventListener("click",()=>{rating=+b.dataset.n;$$(".star").forEach(x=>x.classList.toggle("on",+x.dataset.n<=rating))}));
+  $("#fbsend").addEventListener("click",()=>{
+    $("#fbmsg").textContent=(!rating&&!$("#fbtext").value.trim())?"Escolhe uma avaliação ou escreve um comentário.":"Obrigado! Nesta versão a opinião ainda não é guardada.";
+  });
+
+  render();drawNotifs();
+})();
+</script>
+</body>
+</html>
